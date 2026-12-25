@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0A101D">
+  <title>CSV to Phone Contacts (.VCF) & WhatsApp Broadcast Maker</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg: #0A101D;
+      --bg-card: rgba(18, 27, 46, 0.88);
+      --bg-card-hover: rgba(24, 36, 62, 0.95);
+      --bg-input: #0B1222;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-focus: #10B981;
+      
+      --wa-green: #25D366;
+      --wa-teal: #008069;
+      --wa-dark-green: #005C4B;
+      --primary: #10B981;
+      --primary-gradient: linear-gradient(135deg, #25D366 0%, #10B981 50%, #059669 100%);
+      --accent-cyan: #38BDF8;
+      --danger: #EF4444;
+      --warning: #F59E0B;
+      
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(37, 211, 102, 0.10) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(56, 189, 248, 0.08) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px 12px 60px 12px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-logo {
+      width: 44px;
+      height: 44px;
+      background: var(--primary-gradient);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.35);
+    }
+
+    .header-title h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .header-title p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFF;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* File Drop Area */
+    .drop-zone {
+      border: 2px dashed rgba(37, 211, 102, 0.35);
+      border-radius: var(--radius-md);
+      padding: 24px 16px;
+      text-align: center;
+      background: rgba(37, 211, 102, 0.02);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--wa-green);
+      background: rgba(37, 211, 102, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .drop-zone i {
+      font-size: 32px;
+      color: var(--wa-green);
+    }
+
+    .drop-zone h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .drop-zone p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Form Controls */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .input-box, textarea.input-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      padding: 10px 12px;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    .input-box:focus, textarea.input-box:focus {
+      outline: none;
+      border-color: var(--wa-green);
+      box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.15);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Country Code Pills */
+    .cc-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .cc-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.15s;
+    }
+
+    .cc-pill:hover, .cc-pill.active {
+      background: var(--wa-green);
+      color: #000;
+      border-color: var(--wa-green);
+    }
+
+    /* Toggle Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .switch-label h4 {
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .switch-label p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .toggle {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #334155;
+      transition: .3s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--wa-green);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* Metric Badges */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .metric-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+    }
+
+    .metric-card .num {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--wa-green);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .metric-card .label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary-gradient);
+      color: #000;
+      box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(37, 211, 102, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);
+      color: #000;
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3);
+    }
+
+    .btn-cyan:hover {
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5);
+      transform: translateY(-1px);
+    }
+
+    /* Batches List */
+    .batch-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .batch-info h5 {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #FFF;
+    }
+
+    .batch-info p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .batch-tag {
+      background: rgba(37, 211, 102, 0.15);
+      color: var(--wa-green);
+      font-size: 0.68rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    /* Guide Section */
+    .guide-step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      background: rgba(37, 211, 102, 0.15);
+      border: 1px solid var(--wa-green);
+      color: var(--wa-green);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .step-text h5 {
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .step-text p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Table Preview */
+    .table-box {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.74rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+
+    td.code {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--wa-green);
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1E293B;
+      border: 1px solid var(--wa-green);
+      color: #FFF;
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 9999;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-brand">
+        <div class="header-logo">
+          <i class="fa-solid fa-address-book"></i>
+        </div>
+        <div class="header-title">
+          <h1>CSV to Contacts (.VCF)</h1>
+          <p>Instant Phone Contacts & 256-WhatsApp Broadcast Maker</p>
+        </div>
+      </div>
+      <a href="/bulk?session=master" class="back-btn">
+        <i class="fa-solid fa-arrow-left"></i> Dashboard
+      </a>
+    </header>
+
+    <!-- Upload & Input Card -->
+    <div class="card">
+      <div class="card-title">
+        <i class="fa-solid fa-file-import" style="color:var(--wa-green);"></i>
+        <span>1. Upload Numbers or CSV File</span>
+      </div>
+      <p class="card-desc">
+        Upload your subscriber list or paste phone numbers. The system will clean country codes, deduplicate, and generate standard <strong>.VCF contact cards</strong> compatible with Android, iPhone, and Google Contacts.
+      </p>
+
+      <!-- Dropzone -->
+      <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <h3>Drag & Drop CSV / TXT or Click to Browse</h3>
+        <p>Supports columns: <code>Phone, Name</code> or raw phone numbers list</p>
+        <input type="file" id="file-input" accept=".csv, .txt" style="display:none;" onchange="handleFile(event)">
+      </div>
+
+      <div style="text-align:right;">
+        <button class="btn btn-secondary" style="font-size:0.72rem; padding:4px 10px;" onclick="downloadSampleCsv(event)">
+          <i class="fa-solid fa-download"></i> Sample CSV
+        </button>
+      </div>
+
+      <!-- Textarea Fallback -->
+      <div class="form-group">
+        <label>
+          <span>Or Paste Phone Numbers (One per line or comma separated)</span>
+          <span id="paste-count-label" style="color:var(--wa-green); font-weight:700;">0 numbers</span>
+        </label>
+        <textarea id="paste-input" class="input-box" rows="3" placeholder="0771234567&#10;0719876543, Ramesh&#10;+94761122334" oninput="parseFromInput()"></textarea>
+      </div>
+    </div>
+
+    <!-- Configuration Card -->
+    <div class="card">
+      <div class="card-title">
+        <i class="fa-solid fa-sliders" style="color:var(--accent-cyan);"></i>
+        <span>2. Contact Name & Broadcast Settings</span>
+      </div>
+
+      <div class="form-row">
+        <!-- Default Country Code -->
+        <div class="form-group">
+          <label>Default Country Code</label>
+          <input type="text" id="cc-input" class="input-box" value="94" placeholder="e.g. 94" oninput="parseFromInput()">
+          <div class="cc-pills">
+            <span class="cc-pill active" onclick="setCc('94', this)">🇱🇰 LK +94</span>
+            <span class="cc-pill" onclick="setCc('91', this)">🇮🇳 IN +91</span>
+            <span class="cc-pill" onclick="setCc('971', this)">🇦🇪 AE +971</span>
+            <span class="cc-pill" onclick="setCc('60', this)">🇲🇾 MY +60</span>
+            <span class="cc-pill" onclick="setCc('44', this)">🇬🇧 UK +44</span>
+          </div>
+        </div>
+
+        <!-- Contact Name Prefix -->
+        <div class="form-group">
+          <label>Contact Prefix / Category</label>
+          <input type="text" id="prefix-input" class="input-box" value="Signer" placeholder="e.g. Signer, Lead, Client" oninput="parseFromInput()">
+          <small style="font-size:0.7rem; color:var(--text-dim); margin-top:4px;">
+            Results in: <span id="prefix-sample" style="color:var(--accent-cyan);">Signer BC01 - 001</span>
+          </small>
+        </div>
+      </div>
+
+      <!-- WhatsApp 256-Limit Splitting Switch -->
+      <div class="switch-row">
+        <div class="switch-label">
+          <h4>⚡ Auto-Split into WhatsApp 256 Batches</h4>
+          <p>Names contacts with batch tags (e.g. <code>BC01</code>, <code>BC02</code>) for instant 1-click Broadcast list creation in WhatsApp!</p>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="split-256-toggle" checked onchange="parseFromInput()">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Metrics & Actions Card -->
+    <div class="card" id="actions-card" style="display:none;">
+      <div class="card-title">
+        <i class="fa-solid fa-circle-check" style="color:var(--wa-green);"></i>
+        <span>3. Ready to Export</span>
+      </div>
+
+      <!-- Metrics -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="num" id="metric-total">0</div>
+          <div class="label">Total Valid</div>
+        </div>
+        <div class="metric-card">
+          <div class="num" id="metric-batches" style="color:var(--accent-cyan);">0</div>
+          <div class="label">256 Batches</div>
+        </div>
+        <div class="metric-card">
+          <div class="num" id="metric-dupes" style="color:var(--warning);">0</div>
+          <div class="label">Dupes Removed</div>
+        </div>
+      </div>
+
+      <!-- Main Action Buttons -->
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <!-- Download Master VCF -->
+        <button class="btn btn-primary" onclick="downloadMasterVcf()" style="padding:13px 18px; font-size:0.92rem;">
+          <i class="fa-solid fa-file-arrow-down" style="font-size:1.1rem;"></i>
+          <span>📥 Download All Contacts in One .VCF File</span>
+        </button>
+
+        <!-- Send to WhatsApp Phone Button -->
+        <button class="btn btn-cyan" onclick="sendVcfToWhatsApp()" style="padding:11px 16px;">
+          <i class="fa-brands fa-whatsapp" style="font-size:1.1rem;"></i>
+          <span>📲 Send .VCF Directly to My Phone via WhatsApp</span>
+        </button>
+      </div>
+
+      <!-- Individual Batches Download List -->
+      <div id="batches-container" style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+        <!-- Batches injected by JS -->
+      </div>
+
+      <!-- Preview Table -->
+      <div class="form-group" style="margin-top:8px;">
+        <label>
+          <span>Live Contact Preview (First 50 shown)</span>
+          <span id="preview-range-label" style="color:var(--text-dim); text-transform:none;"></span>
+        </label>
+        <div class="table-box">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:40px;">#</th>
+                <th>Contact Name</th>
+                <th>Phone Number</th>
+                <th>Batch</th>
+              </tr>
+            </thead>
+            <tbody id="preview-tbody">
+              <!-- Injected by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step-by-Step Tutorial Card -->
+    <div class="card">
+      <div class="card-title">
+        <i class="fa-solid fa-graduation-cap" style="color:var(--wa-green);"></i>
+        <span>How to Use with WhatsApp Broadcast in 3 Steps</span>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <h5>Download & Tap the .VCF File on Your Phone</h5>
+          <p>Download the generated <code>.vcf</code> file to your mobile phone (or click "Send to My WhatsApp"). When you tap the file on Android or iPhone, choose <strong>"Save / Import to Google Contacts"</strong>. All contacts will be saved into your phone in 1 second.</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <h5>Create WhatsApp Broadcast List (Search Batch Code)</h5>
+          <p>Open WhatsApp mobile app &rarr; Tap the 3 dots &rarr; <strong>"New broadcast"</strong>. In the search box, simply type <strong><code>BC01</code></strong>. All 256 contacts for Batch 1 will show up! Select all 256 and tap the green checkmark &check; to create Broadcast List 1! Repeat with <strong><code>BC02</code></strong> for List 2.</p>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <h5>⚠️ Crucial WhatsApp Delivery Rule</h5>
+          <p>WhatsApp only delivers broadcast messages if <strong>the recipient has saved your phone number</strong>. If they haven't saved your number yet, send them a short personal greeting first or ask them to save your contact card!</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast">
+    <i class="fa-solid fa-circle-check" style="color:var(--wa-green);"></i>
+    <span id="toast-text">Contacts exported successfully!</span>
+  </div>
+
+  <script>
+    // State
+    let parsedContacts = []; // array of { rawPhone, cleanPhone, name, displayName, batchNum, batchCode }
+    let duplicateCount = 0;
+
+    // Set Default Country Code via pill
+    function setCc(code, el) {
+      document.getElementById('cc-input').value = code;
+      document.querySelectorAll('.cc-pill').forEach(p => p.classList.remove('active'));
+      if (el) el.classList.add('active');
+      parseFromInput();
+    }
+
+    // Drag and Drop handlers
+    const dropZone = document.getElementById('drop-zone');
+    ['dragenter', 'dragover'].forEach(name => {
+      dropZone.addEventListener(name, (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(name => {
+      dropZone.addEventListener(name, (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+      });
+    });
+    dropZone.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      const file = dt.files[0];
+      if (file) parseFile(file);
+    });
+
+    function handleFile(e) {
+      const file = e.target.files[0];
+      if (file) parseFile(file);
+    }
+
+    function parseFile(file) {
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        document.getElementById('paste-input').value = evt.target.result;
+        parseFromInput();
+        showToast(`Loaded ${file.name}`);
+      };
+      reader.readAsText(file);
+    }
+
+    // Number cleaner
+    function cleanPhoneNumber(raw, defaultCc) {
+      if (!raw) return null;
+      let digits = raw.toString().replace(/[^0-9]/g, '');
+      if (!digits) return null;
+
+      // Handle leading 0 (e.g. 0771234567 in Sri Lanka)
+      if (digits.startsWith('0')) {
+        digits = defaultCc + digits.substring(1);
+      } else if (!digits.startsWith(defaultCc) && digits.length <= 10) {
+        digits = defaultCc + digits;
+      }
+
+      if (digits.length >= 8 && digits.length <= 15) {
+        return digits;
+      }
+      return null;
+    }
+
+    // Core Parser
+    function parseFromInput() {
+      const text = document.getElementById('paste-input').value.trim();
+      const defaultCc = document.getElementById('cc-input').value.trim().replace(/[^0-9]/g, '') || '94';
+      const userPrefix = document.getElementById('prefix-input').value.trim() || 'Signer';
+      const split256 = document.getElementById('split-256-toggle').checked;
+
+      // Update sample prefix label
+      document.getElementById('prefix-sample').textContent = split256 ? `${userPrefix} BC01 - 001` : `${userPrefix} 001`;
+
+      if (!text) {
+        parsedContacts = [];
+        duplicateCount = 0;
+        document.getElementById('paste-count-label').textContent = '0 numbers';
+        document.getElementById('actions-card').style.display = 'none';
+        return;
+      }
+
+      const rows = text.split(/\r?\n/).map(r => r.trim()).filter(Boolean);
+      let phoneIdx = 0;
+      let nameIdx = -1;
+
+      // Check header
+      const firstRow = rows[0].toLowerCase();
+      let startIdx = 0;
+      if (firstRow.includes('phone') || firstRow.includes('mobile') || firstRow.includes('number') || firstRow.includes('name')) {
+        startIdx = 1;
+        const headers = rows[0].split(/[,;\t]/).map(h => h.trim().toLowerCase());
+        headers.forEach((h, i) => {
+          if (h.includes('phone') || h.includes('mobile') || h.includes('number') || h.includes('tel')) phoneIdx = i;
+          if (h.includes('name')) nameIdx = i;
+        });
+      }
+
+      const seen = new Set();
+      parsedContacts = [];
+      duplicateCount = 0;
+
+      for (let i = startIdx; i < rows.length; i++) {
+        const line = rows[i];
+        let rawPhone = '';
+        let rawName = '';
+
+        if (line.includes(',') || line.includes(';') || line.includes('\t')) {
+          const cols = line.split(/[,;\t]/).map(c => c.trim().replace(/^["']|["']$/g, ''));
+          rawPhone = cols[phoneIdx] || '';
+          rawName = (nameIdx !== -1 && cols[nameIdx]) ? cols[nameIdx] : (cols[1] && phoneIdx === 0 ? cols[1] : '');
+        } else {
+          rawPhone = line;
+        }
+
+        const clean = cleanPhoneNumber(rawPhone, defaultCc);
+        if (clean) {
+          if (seen.has(clean)) {
+            duplicateCount++;
+            continue;
+          }
+          seen.add(clean);
+          parsedContacts.push({
+            rawPhone,
+            cleanPhone: clean,
+            name: rawName
+          });
+        }
+      }
+
+      // Assign Display Names and Batch Numbers
+      const batchSize = 256;
+      parsedContacts.forEach((contact, idx) => {
+        const batchNum = Math.floor(idx / batchSize) + 1;
+        const batchCode = `BC${String(batchNum).padStart(2, '0')}`;
+        const itemNum = String((idx % batchSize) + 1).padStart(3, '0');
+
+        let displayName = '';
+        if (split256) {
+          if (contact.name) {
+            displayName = `${userPrefix} ${batchCode} - ${itemNum} ${contact.name}`;
+          } else {
+            displayName = `${userPrefix} ${batchCode} - ${itemNum}`;
+          }
+        } else {
+          if (contact.name) {
+            displayName = `${userPrefix} ${String(idx + 1).padStart(3, '0')} ${contact.name}`;
+          } else {
+            displayName = `${userPrefix} ${String(idx + 1).padStart(3, '0')}`;
+          }
+        }
+
+        contact.batchNum = batchNum;
+        contact.batchCode = batchCode;
+        contact.displayName = displayName;
+      });
+
+      // Update UI Metrics
+      document.getElementById('paste-count-label').textContent = `${parsedContacts.length} valid numbers`;
+      document.getElementById('metric-total').textContent = parsedContacts.length;
+      document.getElementById('metric-dupes').textContent = duplicateCount;
+
+      const totalBatches = Math.ceil(parsedContacts.length / batchSize) || 0;
+      document.getElementById('metric-batches').textContent = totalBatches;
+
+      if (parsedContacts.length > 0) {
+        document.getElementById('actions-card').style.display = 'flex';
+        renderBatchesList(totalBatches);
+        renderPreviewTable();
+      } else {
+        document.getElementById('actions-card').style.display = 'none';
+      }
+    }
+
+    // Render Batch Download Cards
+    function renderBatchesList(totalBatches) {
+      const container = document.getElementById('batches-container');
+      container.innerHTML = '';
+
+      if (totalBatches <= 1) return; // No need for separate batches if under 256
+
+      const title = document.createElement('div');
+      title.style.cssText = 'font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-top:8px;';
+      title.textContent = `Download Individual WhatsApp Batches (${totalBatches} Lists)`;
+      container.appendChild(title);
+
+      for (let b = 1; b <= totalBatches; b++) {
+        const start = (b - 1) * 256;
+        const end = Math.min(b * 256, parsedContacts.length);
+        const count = end - start;
+        const batchCode = `BC${String(b).padStart(2, '0')}`;
+
+        const card = document.createElement('div');
+        card.className = 'batch-card';
+        card.innerHTML = `
+          <div class="batch-info">
+            <h5>Batch ${b} (${count} Contacts) <span class="batch-tag">${batchCode}</span></h5>
+            <p>Contacts #${start + 1} to #${end} &bull; Search: "${batchCode}" in WhatsApp</p>
+          </div>
+          <button class="btn btn-secondary" style="font-size:0.75rem; padding:6px 10px;" onclick="downloadBatchVcf(${b})">
+            <i class="fa-solid fa-download"></i> .VCF
+          </button>
+        `;
+        container.appendChild(card);
+      }
+    }
+
+    // Render Preview Table
+    function renderPreviewTable() {
+      const tbody = document.getElementById('preview-tbody');
+      tbody.innerHTML = '';
+      const limit = Math.min(50, parsedContacts.length);
+
+      document.getElementById('preview-range-label').textContent = `Showing 1 - ${limit} of ${parsedContacts.length}`;
+
+      for (let i = 0; i < limit; i++) {
+        const c = parsedContacts[i];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="color:var(--text-dim);">${i + 1}</td>
+          <td style="font-weight:600; color:#FFF;">${escapeHtml(c.displayName)}</td>
+          <td class="code">+${c.cleanPhone}</td>
+          <td><span class="batch-tag">${c.batchCode || 'BC01'}</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    // Build VCF String for an array of contacts
+    function buildVcfString(contacts) {
+      let vcf = '';
+      contacts.forEach(c => {
+        vcf += `BEGIN:VCARD\r\n`;
+        vcf += `VERSION:3.0\r\n`;
+        vcf += `PRODID:-//Sam Q-Chat//WA Pro VCF Suite//EN\r\n`;
+        vcf += `N:;${c.displayName};;;\r\n`;
+        vcf += `FN:${c.displayName}\r\n`;
+        vcf += `TEL;TYPE=CELL,VOICE:+${c.cleanPhone}\r\n`;
+        vcf += `END:VCARD\r\n`;
+      });
+      return vcf;
+    }
+
+    // Trigger File Download
+    function triggerDownload(content, filename) {
+      const blob = new Blob([content], { type: 'text/vcard;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // Download All
+    function downloadMasterVcf() {
+      if (parsedContacts.length === 0) return alert('No valid contacts to export!');
+      const userPrefix = document.getElementById('prefix-input').value.trim() || 'Contacts';
+      const filename = `${userPrefix}_All_(${parsedContacts.length}).vcf`;
+      const content = buildVcfString(parsedContacts);
+      triggerDownload(content, filename);
+      showToast(`Downloaded ${parsedContacts.length} contacts!`);
+    }
+
+    // Download Specific Batch
+    function downloadBatchVcf(batchNum) {
+      const batchContacts = parsedContacts.filter(c => c.batchNum === batchNum);
+      if (batchContacts.length === 0) return;
+      const userPrefix = document.getElementById('prefix-input').value.trim() || 'Contacts';
+      const batchCode = `BC${String(batchNum).padStart(2, '0')}`;
+      const filename = `${userPrefix}_Batch_${batchCode}_(${batchContacts.length}).vcf`;
+      const content = buildVcfString(batchContacts);
+      triggerDownload(content, filename);
+      showToast(`Downloaded Batch ${batchNum} (${batchContacts.length} contacts)!`);
+    }
+
+    // Send to Connected WhatsApp via API
+    async function sendVcfToWhatsApp() {
+      if (parsedContacts.length === 0) return alert('No contacts to send!');
+      
+      const target = prompt("Enter target WhatsApp Phone Number to receive this .VCF (or leave blank to send to the logged-in WhatsApp session itself):");
+      if (target === null) return; // user cancelled
+
+      const userPrefix = document.getElementById('prefix-input').value.trim() || 'Contacts';
+      const filename = `${userPrefix}_All_(${parsedContacts.length}).vcf`;
+      const vcfContent = buildVcfString(parsedContacts);
+
+      showToast("Sending .VCF file to WhatsApp...");
+      try {
+        const res = await fetch('/api/vcf/send-to-phone', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session: 'master',
+            targetPhone: target.trim(),
+            fileName: filename,
+            vcfContent: vcfContent,
+            caption: `📇 Generated WhatsApp Contacts (${parsedContacts.length} contacts)\nTap this file on your phone to import all contacts into your address book in 1 click!`
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert(`✅ Success! The .VCF file has been sent to WhatsApp (${data.sentTo}).\n\nOpen WhatsApp on your phone, open the chat, and tap the .VCF file to import!`);
+          showToast("Sent to WhatsApp successfully!");
+        } else {
+          alert(`❌ Failed to send: ${data.error}`);
+        }
+      } catch (err) {
+        alert(`❌ Network error: ${err.message}`);
+      }
+    }
+
+    // Sample CSV Download
+    function downloadSampleCsv(e) {
+      if (e) e.preventDefault();
+      const csv = "Phone,Name\n0771234567,Ramesh Kumar\n0719876543,Suresh Silva\n0765554433,Priya Bandara\n+94721122334,Kamal Perera";
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'sample_contacts.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>'"]/g, 
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+      );
+    }
+  </script>
+</body>
+</html>

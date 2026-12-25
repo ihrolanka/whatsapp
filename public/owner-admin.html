@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>Sam Holdings — Owner License & Device Control Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #0B1120;
+      --card-bg: rgba(17, 24, 39, 0.94);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: #10B981;
+      --primary-gradient: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      --accent-gold: #F59E0B;
+      --accent-cyan: #38BDF8;
+      --danger: #EF4444;
+      --text: #F8FAFC;
+      --text-dim: #94A3B8;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(56, 189, 248, 0.06) 0%, transparent 40%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Auth PIN Modal */
+    #pin-gate-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .pin-card {
+      width: 100%;
+      max-width: 400px;
+      background: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.85);
+    }
+
+    .pin-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34D399;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin: 0 auto 16px auto;
+    }
+
+    /* Top Nav */
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: #FFF;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #FFF;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    /* Form Elements */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #CBD5E1;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-box {
+      width: 100%;
+      background: #0A0F1D;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      color: #FFF;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .input-box:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary-gradient);
+      color: #061E14;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #F8FAFC;
+      border: 1px solid var(--card-border);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #F87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-warning {
+      background: rgba(245, 158, 11, 0.15);
+      color: #FBBF24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-warning:hover {
+      background: rgba(245, 158, 11, 0.25);
+    }
+
+    /* Result Box */
+    .result-box {
+      display: none;
+      background: #060B14;
+      border: 1px dashed var(--primary);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-top: 16px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .key-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #34D399;
+      letter-spacing: 1px;
+      margin: 10px 0;
+      word-break: break-all;
+    }
+
+    /* Stats Bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-chip {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .stat-val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #FFF;
+    }
+
+    .stat-lbl {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* Table */
+    .table-responsive {
+      overflow-x: auto;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      background: #080D1A;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    th {
+      background: #0F172A;
+      color: var(--text-dim);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      letter-spacing: 0.5px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-green { background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-yellow { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-blue { background: rgba(56, 189, 248, 0.15); color: #38BDF8; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .badge-purple { background: rgba(168, 85, 247, 0.15); color: #C084FC; border: 1px solid rgba(168, 85, 247, 0.3); }
+    .badge-red { background: rgba(239, 68, 68, 0.15); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MASTER PIN GATE MODAL -->
+  <div id="pin-gate-modal">
+    <div class="pin-card">
+      <div class="pin-icon">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <h2 style="font-size:1.25rem; font-weight:800; margin-bottom:6px;">Owner Access Required</h2>
+      <p style="font-size:0.82rem; color:var(--text-dim); margin-bottom:20px;">Enter your Master Super-Admin PIN to manage commercial licenses & device locks.</p>
+      
+      <div style="margin-bottom:16px;">
+        <input 
+          type="password" 
+          id="masterPinInput" 
+          class="input-box" 
+          placeholder="Enter Master PIN (e.g. 701722)" 
+          style="text-align:center; font-size:1.1rem; letter-spacing:2px; font-weight:700;" 
+          autofocus
+        >
+      </div>
+
+      <button onclick="submitMasterPin()" id="pinSubmitBtn" class="btn btn-primary" style="width:100%;">
+        <i class="fa-solid fa-key"></i> Unlock Owner Portal
+      </button>
+
+      <div id="pinErrorMsg" style="display:none; color:#F87171; font-size:0.8rem; margin-top:12px; font-weight:600;"></div>
+    </div>
+  </div>
+
+  <div class="container" id="main-content" style="display:none;">
+    <!-- TOP NAVIGATION -->
+    <div class="top-nav">
+      <div class="brand-title">
+        <div class="brand-logo">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <h1 style="font-size:1.25rem; font-weight:800; color:#FFF;">Sam Holdings &bull; Owner Licensing Portal</h1>
+          <p style="font-size:0.75rem; color:var(--text-dim);">Strict Hardware Guard & Commercial Keygen Suite</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <a id="goToMasterCrmBtn" href="/bulk?session=master" class="btn btn-secondary">
+          <i class="fa-brands fa-whatsapp" style="color:#25D366;"></i> Open Master WhatsApp Suite
+        </a>
+        <button onclick="lockPortal()" class="btn btn-danger">
+          <i class="fa-solid fa-power-off"></i> Lock
+        </button>
+      </div>
+    </div>
+
+    <!-- STATS BAR -->
+    <div class="stats-bar">
+      <div class="stat-chip">
+        <div class="stat-icon" style="background:rgba(56,189,248,0.15); color:#38BDF8;">
+          <i class="fa-solid fa-key"></i>
+        </div>
+        <div>
+          <div class="stat-val" id="stat-total-keys">0</div>
+          <div class="stat-lbl">Total Licenses Issued</div>
+        </div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-icon" style="background:rgba(245,158,11,0.15); color:#FBBF24;">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <div>
+          <div class="stat-val" id="stat-locked-keys">0</div>
+          <div class="stat-lbl">Device Locked (Active)</div>
+        </div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-icon" style="background:rgba(16,185,129,0.15); color:#34D399;">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div>
+          <div class="stat-val" id="stat-open-keys">0</div>
+          <div class="stat-lbl">Open / Unlocked Keys</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 1: LICENSE GENERATOR -->
+    <div class="card">
+      <div class="card-title">
+        <i class="fa-solid fa-bolt" style="color:#10B981;"></i> Generate New Client License Key
+      </div>
+      <p class="card-desc">Create 1-Device locked activation keys for clients. The moment the client logs in on their phone/PC, the key will permanently bind to their hardware.</p>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Plan Duration</label>
+          <select id="keygen-plan" class="input-box">
+            <option value="7">🥉 7 Days Trial (Rs. 1,500)</option>
+            <option value="14">🥈 14 Days Growth (Rs. 2,800)</option>
+            <option value="21">🥇 21 Days Pro (Rs. 4,000)</option>
+            <option value="30" selected>💎 30 Days Monthly (Rs. 5,000)</option>
+            <option value="60">⚡ 60 Days Power (Rs. 9,500)</option>
+            <option value="90">💼 90 Days Business (Rs. 14,000)</option>
+            <option value="365">🌟 1 Year Annual (Rs. 20,000)</option>
+            <option value="3650">👑 Lifetime Unlimited (Rs. 25,000)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Client / Business Name</label>
+          <input type="text" id="keygen-name" class="input-box" placeholder="e.g. Arun Textiles / John Doe">
+        </div>
+
+        <div class="form-group">
+          <label>Client WhatsApp Phone</label>
+          <input type="text" id="keygen-phone" class="input-box" placeholder="e.g. +94 77 123 4567">
+        </div>
+      </div>
+
+      <button onclick="generateClientKey()" id="generateBtn" class="btn btn-primary">
+        <i class="fa-solid fa-sparkles"></i> ⚡ Generate License Key Now
+      </button>
+
+      <!-- RESULT BOX -->
+      <div id="keygen-result-box" class="result-box">
+        <div style="font-size:0.75rem; color:var(--text-dim); text-transform:uppercase; font-weight:700;">
+          🎉 Generated Commercial Client Key:
+        </div>
+        <div class="key-display" id="res-key-display">WA-30D-...</div>
+        <div style="font-size:0.82rem; color:#94A3B8; margin-bottom:14px;" id="res-plan-info">30 Days License &bull; Client: Arun</div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button onclick="copyGeneratedKeyOnly()" class="btn btn-secondary">
+            <i class="fa-solid fa-copy"></i> Copy Key Only
+          </button>
+          <button onclick="copyClientDirectUrl()" class="btn btn-secondary">
+            <i class="fa-solid fa-link"></i> Copy 1-Click Client Link
+          </button>
+          <button onclick="shareViaWhatsApp()" class="btn btn-primary" style="background:#25D366; color:#061E14;">
+            <i class="fa-brands fa-whatsapp"></i> Share on WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2: ACTIVE CLIENT LICENSES & DEVICE LOCKS -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+        <div>
+          <div class="card-title">
+            <i class="fa-solid fa-users-gear" style="color:#38BDF8;"></i> Active Client Licenses & Device Locks
+          </div>
+          <p class="card-desc" style="margin-bottom:0;">Live monitor of all client activations and single-device hardware locks ("oru devicku oru key than").</p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" id="license-search-input" oninput="filterLicensesTable()" class="input-box" placeholder="🔍 Search client or key..." style="width:200px; padding:8px 12px; font-size:0.8rem;">
+          <button onclick="loadClientLicenses()" class="btn btn-secondary" style="padding:8px 14px; font-size:0.8rem;">
+            <i class="fa-solid fa-rotate"></i> Refresh
+          </button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Client / Phone</th>
+              <th>License Key</th>
+              <th>Plan</th>
+              <th>Device Lock Status</th>
+              <th>Created / Expiry</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="licenses-table-body">
+            <tr>
+              <td colspan="6" style="text-align:center; padding:30px; color:var(--text-dim);">
+                <i class="fa-solid fa-spinner fa-spin"></i> Loading licenses...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CARD 3: RULES & HOW IT WORKS -->
+    <div class="card" style="background:rgba(15,23,42,0.6); border:1px solid rgba(255,255,255,0.05);">
+      <div class="card-title" style="font-size:0.95rem;">
+        <i class="fa-solid fa-circle-info" style="color:#FBBF24;"></i> Owner Security Rules & Guide
+      </div>
+      <ul style="font-size:0.82rem; color:var(--text-dim); line-height:1.7; padding-left:18px; margin-top:8px;">
+        <li><strong>Strict 1 Device Policy:</strong> When the client opens <code>https://tspay.online/?key=KEY</code>, their browser hardware fingerprint is locked to that key. If they send that key to anyone else, the second device will be blocked with <em>"Device Lock Violation"</em>.</li>
+        <li><strong>Client Changes Phone/PC:</strong> If a paying customer legitimately buys a new phone or laptop, find their name above and click <strong>[🔓 Reset Device]</strong>. Their lock is cleared so they can activate 1 new device.</li>
+        <li><strong>Customer Privacy:</strong> Customers never see this page or any key generator. They only see the simple login prompt on <code>https://tspay.online</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    let currentMasterPin = '';
+    let allLicensesData = [];
+    let lastGeneratedKey = '';
+    let lastGeneratedClient = '';
+    let lastGeneratedPhone = '';
+
+    // Initialize Auth
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlPin = urlParams.get('pin');
+      const savedPin = sessionStorage.getItem('sam_owner_pin');
+
+      const pinToTry = urlPin || savedPin || '';
+      if (pinToTry) {
+        verifyPinAndUnlock(pinToTry);
+      }
+
+      document.getElementById('masterPinInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') submitMasterPin();
+      });
+    });
+
+    async function submitMasterPin() {
+      const pin = document.getElementById('masterPinInput').value.trim();
+      if (!pin) return;
+      await verifyPinAndUnlock(pin);
+    }
+
+    async function verifyPinAndUnlock(pin) {
+      const btn = document.getElementById('pinSubmitBtn');
+      const errEl = document.getElementById('pinErrorMsg');
+      if (btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking PIN...';
+      if (errEl) errEl.style.display = 'none';
+
+      try {
+        const res = await fetch('/api/cloud-licenses/list', {
+          headers: { 'x-admin-pin': pin }
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          currentMasterPin = pin;
+          sessionStorage.setItem('sam_owner_pin', pin);
+
+          // Update Go to Master CRM Link
+          const crmBtn = document.getElementById('goToMasterCrmBtn');
+          if (crmBtn) crmBtn.href = `/bulk?session=master&pin=${encodeURIComponent(pin)}`;
+
+          document.getElementById('pin-gate-modal').style.display = 'none';
+          document.getElementById('main-content').style.display = 'block';
+
+          allLicensesData = data.licenses || [];
+          renderLicensesTable(allLicensesData);
+          updateStats(allLicensesData);
+        } else {
+          if (btn) btn.innerHTML = '<i class="fa-solid fa-key"></i> Unlock Owner Portal';
+          if (errEl) {
+            errEl.innerText = '❌ Invalid Master PIN. Please try again.';
+            errEl.style.display = 'block';
+          }
+          document.getElementById('masterPinInput').select();
+        }
+      } catch (err) {
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-key"></i> Unlock Owner Portal';
+        if (errEl) {
+          errEl.innerText = 'Connection error. Check server.';
+          errEl.style.display = 'block';
+        }
+      }
+    }
+
+    function lockPortal() {
+      sessionStorage.removeItem('sam_owner_pin');
+      window.location.reload();
+    }
+
+    // License Generator
+    async function generateClientKey() {
+      const durationDays = parseInt(document.getElementById('keygen-plan').value, 10) || 30;
+      const clientName = document.getElementById('keygen-name').value.trim() || 'Client';
+      const clientPhone = document.getElementById('keygen-phone').value.trim() || '';
+
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating...';
+
+      try {
+        const res = await fetch('/api/license/generate', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'x-admin-pin': currentMasterPin
+          },
+          body: JSON.stringify({ 
+            durationDays, 
+            client_name: clientName, 
+            client_phone: clientPhone 
+          })
+        });
+
+        const data = await res.json();
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-sparkles"></i> ⚡ Generate License Key Now';
+
+        if (data.success && data.key) {
+          lastGeneratedKey = data.key;
+          lastGeneratedClient = clientName;
+          lastGeneratedPhone = clientPhone;
+
+          const resBox = document.getElementById('keygen-result-box');
+          const keyDisplay = document.getElementById('res-key-display');
+          const planInfo = document.getElementById('res-plan-info');
+
+          if (resBox) resBox.style.display = 'block';
+          if (keyDisplay) keyDisplay.textContent = data.key;
+          if (planInfo) planInfo.textContent = `${data.planName || (durationDays + ' Days')} • Client: ${clientName} ${clientPhone ? '(' + clientPhone + ')' : ''}`;
+
+          loadClientLicenses();
+        } else {
+          alert('❌ Error: ' + (data.error || 'Failed to generate license key'));
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-sparkles"></i> ⚡ Generate License Key Now';
+        alert('Network error generating key');
+      }
+    }
+
+    function copyGeneratedKeyOnly() {
+      if (!lastGeneratedKey) return;
+      navigator.clipboard.writeText(lastGeneratedKey).then(() => {
+        alert(`📋 Copied Key:\n${lastGeneratedKey}`);
+      }).catch(() => {
+        prompt('Copy key:', lastGeneratedKey);
+      });
+    }
+
+    function copyClientDirectUrl() {
+      if (!lastGeneratedKey) return;
+      const url = `${window.location.origin}/?key=${encodeURIComponent(lastGeneratedKey)}`;
+      navigator.clipboard.writeText(url).then(() => {
+        alert(`🔗 Copied 1-Click Client Activation URL:\n${url}`);
+      }).catch(() => {
+        prompt('Copy client activation link:', url);
+      });
+    }
+
+    function shareViaWhatsApp() {
+      if (!lastGeneratedKey) return;
+      const url = `${window.location.origin}/?key=${encodeURIComponent(lastGeneratedKey)}`;
+      const cleanPhone = (lastGeneratedPhone || '').replace(/[^0-9]/g, '');
+      const msg = `🎉 *Sam Q-Chat AI — Cloud Workspace Access*\n\nHello *${lastGeneratedClient}*,\nHere is your official license key and direct activation link:\n\n🔑 *License Key:* \`${lastGeneratedKey}\`\n\n📲 *Direct 1-Click Login:*\n${url}\n\n⚠️ *Note:* 1 Key is locked to 1 Device only. Log in on the device you wish to use.\n\nThank you for choosing Sam Holdings!`;
+
+      const waUrl = cleanPhone 
+        ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}` 
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank');
+    }
+
+    // Load & Render Licenses Table
+    async function loadClientLicenses() {
+      try {
+        const res = await fetch('/api/cloud-licenses/list', {
+          headers: { 'x-admin-pin': currentMasterPin }
+        });
+        const data = await res.json();
+        if (data.success && data.licenses) {
+          allLicensesData = data.licenses;
+          renderLicensesTable(allLicensesData);
+          updateStats(allLicensesData);
+        }
+      } catch (err) {
+        console.error('Error loading licenses:', err);
+      }
+    }
+
+    function updateStats(list) {
+      document.getElementById('stat-total-keys').innerText = list.length;
+      const lockedCount = list.filter(l => !!l.hwid).length;
+      document.getElementById('stat-locked-keys').innerText = lockedCount;
+      document.getElementById('stat-open-keys').innerText = list.length - lockedCount;
+    }
+
+    function filterLicensesTable() {
+      const q = (document.getElementById('license-search-input').value || '').toLowerCase();
+      if (!q) {
+        renderLicensesTable(allLicensesData);
+        return;
+      }
+      const filtered = allLicensesData.filter(l => 
+        (l.client_name || '').toLowerCase().includes(q) ||
+        (l.client_phone || '').toLowerCase().includes(q) ||
+        (l.key || '').toLowerCase().includes(q) ||
+        (l.plan_type || '').toLowerCase().includes(q)
+      );
+      renderLicensesTable(filtered);
+    }
+
+    function renderLicensesTable(list) {
+      const tbody = document.getElementById('licenses-table-body');
+      if (!tbody) return;
+
+      if (!list || list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-dim);">No client licenses found. Generate one above.</td></tr>`;
+        return;
+      }
+
+      let html = '';
+      list.forEach(lic => {
+        const isLocked = !!lic.hwid;
+        const lockBadge = isLocked 
+          ? `<span class="badge badge-yellow"><i class="fa-solid fa-lock"></i> Locked to Device</span><div style="font-size:0.68rem; color:#64748B; font-family:'JetBrains Mono'; margin-top:3px;">${(lic.hwid || '').slice(0, 18)}...</div>` 
+          : `<span class="badge badge-green"><i class="fa-solid fa-lock-open"></i> Open / Ready</span>`;
+
+        const isLifetime = (lic.plan_type && lic.plan_type.includes('LIFE')) || lic.duration_days >= 3650;
+        const planBadge = isLifetime ? 'badge-purple' : 'badge-blue';
+        const planLabel = isLifetime ? '👑 Lifetime Unlimited' : `${lic.duration_days || 30} Days Pro`;
+
+        const expiryDate = lic.expires_at ? new Date(lic.expires_at).toLocaleDateString() : 'Upon 1st Login';
+        const createdDate = lic.first_activated_at ? new Date(lic.first_activated_at).toLocaleDateString() : (lic.first_activated_at || '-');
+
+        html += `
+          <tr>
+            <td>
+              <div style="font-weight:700; color:#FFF; font-size:0.9rem;">${lic.client_name || 'Client'}</div>
+              <div style="font-size:0.75rem; color:var(--text-dim);">${lic.client_phone || 'No phone'}</div>
+            </td>
+            <td>
+              <code style="font-family:'JetBrains Mono', monospace; font-size:0.82rem; color:#38BDF8; font-weight:700;">${lic.key}</code>
+            </td>
+            <td>
+              <span class="badge ${planBadge}">${planLabel}</span>
+            </td>
+            <td>
+              ${lockBadge}
+            </td>
+            <td>
+              <div style="font-size:0.78rem; color:#CBD5E1;">Expires: <strong>${expiryDate}</strong></div>
+              <div style="font-size:0.7rem; color:var(--text-dim);">Activated: ${createdDate}</div>
+            </td>
+            <td style="text-align:right; white-space:nowrap;">
+              <div style="display:inline-flex; gap:6px;">
+                ${isLocked ? `
+                  <button onclick="resetDeviceLock('${lic.key}')" class="btn btn-warning" style="padding:6px 10px; font-size:0.72rem;" title="Reset device lock so client can login on a new device">
+                    <i class="fa-solid fa-unlock"></i> Reset Device
+                  </button>
+                ` : ''}
+                <button onclick="copyTableClientLink('${lic.key}')" class="btn btn-secondary" style="padding:6px 10px; font-size:0.72rem;" title="Copy Client Login URL">
+                  <i class="fa-solid fa-link"></i> Link
+                </button>
+                <button onclick="deleteClientLicense('${lic.key}')" class="btn btn-danger" style="padding:6px 8px; font-size:0.72rem;" title="Delete License Key">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    async function resetDeviceLock(key) {
+      if (!confirm(`Are you sure you want to reset the device lock for:\n\n${key}?\n\nThis will allow the client to activate on a new computer or phone.`)) {
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/cloud-licenses/reset-hwid', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'x-admin-pin': currentMasterPin 
+          },
+          body: JSON.stringify({ key })
+        });
+        const data = await res.json();
+        alert(data.message || (data.success ? 'Device lock reset successfully!' : data.error));
+        loadClientLicenses();
+      } catch (err) {
+        alert('Network error resetting device lock');
+      }
+    }
+
+    async function deleteClientLicense(key) {
+      if (!confirm(`⚠️ PERMANENT DELETE\n\nAre you sure you want to delete license key:\n${key}?`)) {
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/cloud-licenses/delete', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'x-admin-pin': currentMasterPin 
+          },
+          body: JSON.stringify({ key })
+        });
+        const data = await res.json();
+        alert(data.message || (data.success ? 'License deleted.' : data.error));
+        loadClientLicenses();
+      } catch (err) {
+        alert('Network error deleting license');
+      }
+    }
+
+    function copyTableClientLink(key) {
+      const url = `${window.location.origin}/?key=${encodeURIComponent(key)}`;
+      navigator.clipboard.writeText(url).then(() => {
+        alert(`📋 Copied Client Login URL:\n${url}`);
+      }).catch(() => {
+        prompt('Copy client login link:', url);
+      });
+    }
+  </script>
+</body>
+</html>

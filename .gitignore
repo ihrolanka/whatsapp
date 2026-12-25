@@ -1,0 +1,28 @@
+# Node dependencies
+node_modules/
+
+# WhatsApp Baileys Auth Session (Contains private device keys - DO NOT COMMIT!)
+auth_session/
+*.auth
+*.session
+
+# Environment & Secrets
+.env
+.env.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# Private media vaults & caches
+public/vault/
+public/statuses/
+
+# Local databases (Chat history, licenses & queues)
+chats_db.json
+license.json
+broadcast_lists.json
+scheduled_campaigns.json
+antiban_store.json

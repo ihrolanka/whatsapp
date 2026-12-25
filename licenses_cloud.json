@@ -1,0 +1,90 @@
+{
+  "SAM-PRO-04C585": {
+    "key": "SAM-PRO-04C585",
+    "plan_type": "PRO_30D",
+    "duration_days": 30,
+    "client_name": "Shalitha",
+    "status": "ACTIVE",
+    "hwid": null
+  },
+  "SAM-PRO-923A50": {
+    "key": "SAM-PRO-923A50",
+    "plan_type": "PRO_30D",
+    "duration_days": 30,
+    "client_name": "Sam VIP Client",
+    "status": "ACTIVE",
+    "hwid": null
+  },
+  "SAM-PRO-8899": {
+    "key": "SAM-PRO-8899",
+    "plan_type": "PRO_30D",
+    "duration_days": 30,
+    "client_name": "VIP Agency Client",
+    "status": "ACTIVE",
+    "hwid": null
+  },
+  "SAM-PRO-2026-CLIENT1": {
+    "key": "SAM-PRO-2026-CLIENT1",
+    "plan_type": "PRO_30D",
+    "duration_days": 30,
+    "client_name": "Client 1",
+    "status": "ACTIVE",
+    "hwid": null
+  },
+  "SAM-PRO-2026-CLIENT2": {
+    "key": "SAM-PRO-2026-CLIENT2",
+    "plan_type": "PRO_30D",
+    "duration_days": 30,
+    "client_name": "Client 2",
+    "status": "ACTIVE",
+    "hwid": null
+  },
+  "SAM-DEMO-2026": {
+    "key": "SAM-DEMO-2026",
+    "plan_type": "DEMO_24H",
+    "duration_days": 1,
+    "client_name": "Demo Trial Client",
+    "status": "ACTIVE",
+    "hwid": null
+  },
+  "SAM-DEMO-29CC0D": {
+    "key": "SAM-DEMO-29CC0D",
+    "plan_type": "DEMO_24H",
+    "duration_days": 1,
+    "client_name": "Ramesh Kumar",
+    "status": "ACTIVE",
+    "hwid": null
+  },
+  "SAM-KEY-2026-VIP": {
+    "key": "SAM-KEY-2026-VIP",
+    "plan_type": "PRO_365D",
+    "duration_days": 365,
+    "client_name": "Annual License Client",
+    "status": "ACTIVE",
+    "hwid": null
+  },
+  "WA-30D-SAM-VIP01": {
+    "key": "WA-30D-SAM-VIP01",
+    "plan_type": "PRO_30D",
+    "duration_days": 30,
+    "client_name": "Monthly Client",
+    "status": "ACTIVE",
+    "hwid": null
+  },
+  "SAM-PRO-2026-CLIENT3": {
+    "key": "SAM-PRO-2026-CLIENT3",
+    "plan_type": "PRO_365D",
+    "duration_days": 365,
+    "client_name": "Meth Bo Sevana Temple (0776752816)",
+    "status": "ACTIVE",
+    "hwid": null
+  },
+  "SAM-PRO-2026-TEMPLE": {
+    "key": "SAM-PRO-2026-TEMPLE",
+    "plan_type": "PRO_365D",
+    "duration_days": 365,
+    "client_name": "Meth Bo Sevana Temple (0776752816)",
+    "status": "ACTIVE",
+    "hwid": null
+  }
+}
