@@ -1169,7 +1169,8 @@ async function handleTenantAiReply(sess, remoteJid, userText, imageBase64, mimeT
     const targetPhone = (config.aiBot?.targetPhone || '').replace(/[^0-9]/g, '');
     const allowedPhones = ['94765713331', '94776752816', '0776752816', '776752816', targetPhone].filter(Boolean);
     const isAllowedPhone = allowedPhones.some(p => myPhone && myPhone.includes(p.replace(/[^0-9]/g, '')));
-    const isTargetSession = sess.id === 'tenant_sam_pro_2026_client2' || 
+    const isTargetSession = sess.id === 'ihro_main' ||
+                            sess.id === 'tenant_sam_pro_2026_client2' || 
                             sess.id === 'tenant_sam_pro_2026_client3' || 
                             sess.id === 'master' || 
                             sess.id.includes('client2') || 
@@ -3406,7 +3407,7 @@ app.get('/api/ai/settings', (req, res) => {
 });
 
 app.post('/api/ai/settings', (req, res) => {
-  const { apiKey, model, systemPrompt, cooldownMinutes, ignoreGroups, enabled } = req.body;
+  const { apiKey, model, systemPrompt, cooldownMinutes, ignoreGroups, enabled, targetPhone } = req.body;
   if (apiKey !== undefined) config.apiKey = apiKey.trim();
   if (!config.aiBot) config.aiBot = {};
   if (model !== undefined) config.aiBot.model = model;
@@ -3414,6 +3415,7 @@ app.post('/api/ai/settings', (req, res) => {
   if (cooldownMinutes !== undefined) config.aiBot.cooldownMinutes = parseInt(cooldownMinutes, 10) || 5;
   if (ignoreGroups !== undefined) config.aiBot.ignoreGroups = !!ignoreGroups;
   if (enabled !== undefined) config.aiBot.enabled = !!enabled;
+  if (targetPhone !== undefined) config.aiBot.targetPhone = String(targetPhone).trim();
 
   try {
     fs.writeFileSync(configPath, JSON.stringify(config, null, 2));
