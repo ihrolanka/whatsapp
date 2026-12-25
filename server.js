@@ -1217,21 +1217,27 @@ async function handleTenantAiReply(sess, remoteJid, userText, imageBase64, mimeT
       }
     }
 
-    // Interactive 1 - 9 Welcome Menu
-      const welcomeMenu = `තෙරුවන් සරණයි! 🙏
-පින්වත් ඔබට දැනගැනීමට අවශ්‍ය කුමක්ද කියා අංක වශයෙන් (1 - 9) සටහන් කරන්න:
+    // Interactive 1 - 10 IHROL Welcome Menu
+      const welcomeMenu = `🌐 *Welcome to International Human Rights Organization Lanka (IHROL)*
+*"Respect Rights Womb To Tomb"*
 
-1️⃣ කඨින පින්කම ගැන
-2️⃣ මෛත්‍රී භාවනා පොත ගැන හෝ තිත්තගල්ලේ තෙරුන් වහන්සේ ලියපු වෙනත් පොත් ගැන
-3️⃣ මානසික ප්‍රශ්නයක් විසඳා ගැනීමට
-4️⃣ පෞද්ගලික කතාබහකට
-5️⃣ දානය
-6️⃣ ධර්ම දේශනාවකට ආරාධනා කිරීමට
-7️⃣ ඔබට ධර්ම දේශනා පිළිබඳව Facebook, YouTube විස්තර දැනගැනීමට
-8️⃣ ලංකාවේ විශාලතම පරිසර සංවිධානය වන Planet Protectors පිළිබඳව විස්තර දැනගැනීම සඳහා
-9️⃣ වෙනත්, මෙත්බෝ සෙවණින් කෙරෙන වෙනත් කාර්යයන් දැනගැනීම සඳහා
+• English: Welcome to IHROL Lanka
+• தமிழ்: சர்வதேச மனித உரிமைகள் அமைப்பு இலங்கைக்கு (IHROL) அன்புடன் வரவேற்கிறோம்
+• සිංහල: ජාත්‍යන්තර මානව හිමිකම් සංවිධානය ශ්‍රී ලංකා (IHROL) වෙත සාදරයෙන් පිළිගනිමු
 
-(හෝ ඔබගේ ප්‍රශ්නය මෙහි ලියා එවන්න)`;
+Please reply with a number *(1 - 10)*:
+1️⃣ About IHRO & Human Rights Info (www.ihrol.com)
+2️⃣ ID Card Renewal
+3️⃣ New ID Card Application
+4️⃣ VIP Pass Application
+5️⃣ Submit a Human Rights Complaint
+6️⃣ Complaint Investigation & Status Inquiry
+7️⃣ 2027 Gen Z Project & Membership
+8️⃣ Meeting Attendance & Upcoming Meetings
+9️⃣ Other IHRO Services & Support
+🔟 Book an Appointment with Director General Dr. Asim
+
+_(Or type your question directly)_`;
 
     // 2. Numbered Quiz Options (1 to 9)
 
