@@ -3612,3 +3612,32 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log(`======================================================\n`);
   startWhatsApp('master');
 });
+
+// Daily 12:00 PM Birthday Wish Scheduler (checks IHRO members)
+let lastBirthdayRunDate = '';
+setInterval(async () => {
+  try {
+    const now = new Date();
+    const todayStr = now.toISOString().slice(0, 10);
+    if (now.getHours() === 12 && now.getMinutes() === 0 && lastBirthdayRunDate !== todayStr) {
+      lastBirthdayRunDate = todayStr;
+      const sess = getSession('ihro_main');
+      if (sess.status !== 'CONNECTED' || !sess.sock) return;
+      const mmdd = todayStr.slice(5);
+      const resp = await fetch('https://ihrolanka-production.up.railway.app/api/get_members.php');
+      const members = await resp.json();
+      if (!Array.isArray(members)) return;
+      for (const m of members) {
+        if (m.dob && String(m.dob).slice(5, 10) === mmdd && m.contact_no) {
+          const num = String(m.contact_no).replace(/\D/g, '');
+          if (num.length >= 9) {
+            const wish = `🎉 Happy Birthday, ${m.full_name || 'Member'}!\n\nWarmest wishes from International Human Rights Organization Lanka (IHROL) — "Respect Rights Womb To Tomb". 🎂`;
+            try { await sess.sock.sendMessage(`${num}@s.whatsapp.net`, { text: wish }); } catch (_) {}
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.error('Birthday scheduler error:', e.message);
+  }
+}, 60000);
