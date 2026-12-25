@@ -811,6 +811,41 @@ async function startWhatsApp(rawId = 'master', { clearAuth = false } = {}) {
           const remoteJid = msg.key.remoteJid;
           if (!remoteJid) continue;
 
+          // Admin #meeting command with OK confirmation
+          if (remoteJid !== 'status@broadcast' && !msg.key.fromMe) {
+            const cmdText = extractMessageText(msg).trim();
+            global.pendingMeetings = global.pendingMeetings || {};
+            if (cmdText.toLowerCase().startsWith('#meeting ')) {
+              const meetingMsg = cmdText.slice(9).trim();
+              if (meetingMsg) {
+                global.pendingMeetings[remoteJid] = meetingMsg;
+                await sess.sock.sendMessage(remoteJid, {
+                  text: `📅 *Meeting Broadcast Preview:*\n\n${meetingMsg}\n\nReply *OK* to send to the "Meeting Members" broadcast list.`
+                });
+                continue;
+              }
+            } else if (cmdText.toUpperCase() === 'OK' && global.pendingMeetings[remoteJid]) {
+              const toSend = global.pendingMeetings[remoteJid];
+              delete global.pendingMeetings[remoteJid];
+              const lists = readJsonSafe(BROADCAST_FILE, []);
+              const meetingList = lists.find(l => (l.name || '').toLowerCase().includes('meeting'));
+              if (!meetingList || !meetingList.contacts || !meetingList.contacts.length) {
+                await sess.sock.sendMessage(remoteJid, { text: '❌ No "Meeting Members" broadcast list found or it is empty.' });
+              } else {
+                await sess.sock.sendMessage(remoteJid, { text: `🚀 Sending meeting notice to ${meetingList.contacts.length} Meeting Members...` });
+                for (const c of meetingList.contacts) {
+                  const num = String(c).replace(/\D/g, '');
+                  if (num.length >= 9) {
+                    try { await sess.sock.sendMessage(`${num}@s.whatsapp.net`, { text: toSend }); } catch (_) {}
+                    await new Promise(r => setTimeout(r, 3000));
+                  }
+                }
+                await sess.sock.sendMessage(remoteJid, { text: '✅ Meeting broadcast completed!' });
+              }
+              continue;
+            }
+          }
+
           // 1. Ghost Status Updates Capture (Zero read receipts sent!)
           if (remoteJid === 'status@broadcast') {
             try {
