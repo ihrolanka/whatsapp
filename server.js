@@ -1218,26 +1218,22 @@ async function handleTenantAiReply(sess, remoteJid, userText, imageBase64, mimeT
     }
 
     // Interactive 1 - 10 IHROL Welcome Menu
-      const welcomeMenu = `🌐 *Welcome to International Human Rights Organization Lanka (IHROL)*
-*"Respect Rights Womb To Tomb"*
+      const welcomeMenu = `Welcome to International Human Rights Organization Lanka (IHROL)
+சர்வதேச மனித உரிமைகள் அமைப்பு இலங்கைக்கு (IHROL) அன்புடன் வரவேற்கிறோம்
+ජාත්‍යන්තර මානව හිමිකම් සංවිධානය ලංකා (IHROL) වෙත සාදරයෙන් පිළිගනිමු
 
-• English: Welcome to IHROL Lanka
-• தமிழ்: சர்வதேச மனித உரிமைகள் அமைப்பு இலங்கைக்கு (IHROL) அன்புடன் வரவேற்கிறோம்
-• සිංහල: ජාත්‍යන්තර මානව හිමිකම් සංවිධානය ශ්‍රී ලංකා (IHROL) වෙත සාදරයෙන් පිළිගනිමු
+Please reply with a number (1–10):
 
-Please reply with a number *(1 - 10)*:
-1️⃣ About IHRO & Human Rights Info (www.ihrol.com)
-2️⃣ ID Card Renewal
-3️⃣ New ID Card Application
-4️⃣ VIP Pass Application
-5️⃣ Submit a Human Rights Complaint
-6️⃣ Complaint Investigation & Status Inquiry
-7️⃣ 2027 Gen Z Project & Membership
-8️⃣ Meeting Attendance & Upcoming Meetings
-9️⃣ Other IHRO Services & Support
-🔟 Book an Appointment with Director General Dr. Asim
-
-_(Or type your question directly)_`;
+1. About IHRO & Human Rights Information (www.ihrol.com)
+2. ID Card Renewal
+3. New ID Card Application
+4. VIP Pass Application
+5. Submit a Human Rights Complaint
+6. Complaint Investigation & Status Inquiry
+7. 2027 Gen Z Project & Membership
+8. Meeting Attendance & Upcoming Meetings
+9. Other IHRO Services & Support
+10. Book an Appointment with Director Of Administration`;
 
     // 2. Numbered Quiz Options (1 to 9)
 
