@@ -1586,7 +1586,13 @@ app.post('/send-message', async (req, res) => {
       return res.status(400).json({ success: false, error: 'Invalid phone number format.' });
     }
 
-    const jid = `${cleanPhone}@s.whatsapp.net`;
+    let jid = `${cleanPhone}@s.whatsapp.net`;
+    try {
+      const [waCheck] = await sess.sock.onWhatsApp(cleanPhone);
+      if (waCheck && waCheck.exists && waCheck.jid) {
+        jid = waCheck.jid;
+      }
+    } catch (_) {}
     let result;
     if (imageBase64) {
       const raw = imageBase64.replace(/^data:image\/\w+;base64,/, '');
